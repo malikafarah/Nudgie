@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Nudgie } from "./Nudgie";
-import { TaskDialog } from "./TaskDialog";
+import { QuickAddDialog } from "./QuickAddDialog";
 
 const LINKS = [
   { href: "/", label: "Today" },
@@ -27,10 +27,10 @@ export function Nav() {
           {/* In the middle of the bar on a phone, at the top on a laptop. */}
           <button
             className="btn btn-main order-1 m-1.5 px-0 md:order-none md:mx-0 md:mt-0 md:mb-5"
-            aria-label="Add task"
+            aria-label="Add tasks"
             onClick={() => setAdding(true)}
           >
-            Add<span className="hidden md:inline"> task</span>
+            Add<span className="hidden md:inline"> tasks</span>
           </button>
           {LINKS.map(({ href, label }, i) => {
             const current = path === href;
@@ -51,7 +51,7 @@ export function Nav() {
           })}
         </nav>
       </div>
-      {adding && <TaskDialog onClose={() => setAdding(false)} />}
+      {adding && <QuickAddDialog onClose={() => setAdding(false)} />}
     </>
   );
 }

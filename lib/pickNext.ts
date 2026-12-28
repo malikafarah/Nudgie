@@ -60,17 +60,24 @@ export function buildCandidates(
   ];
 }
 
-export function hasExamWithin7Days(events: PlannedEvent[], now = new Date()) {
+// College exams from now until the end of the 7th day, soonest first.
+export function upcomingExams(events: PlannedEvent[], now = new Date()) {
   const limit = new Date(now);
   limit.setDate(limit.getDate() + 7);
   limit.setHours(23, 59, 59, 999);
-  return events.some(
-    (e) =>
-      e.is_exam &&
-      e.area === "college" &&
-      new Date(e.ends_at) > now &&
-      new Date(e.starts_at) <= limit
-  );
+  return events
+    .filter(
+      (e) =>
+        e.is_exam &&
+        e.area === "college" &&
+        new Date(e.ends_at) > now &&
+        new Date(e.starts_at) <= limit
+    )
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+}
+
+export function hasExamWithin7Days(events: PlannedEvent[], now = new Date()) {
+  return upcomingExams(events, now).length > 0;
 }
 
 function score(c: Candidate, ctx: Context) {

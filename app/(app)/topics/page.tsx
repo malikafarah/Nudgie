@@ -5,12 +5,13 @@ import { ImportDialog } from "@/components/ImportDialog";
 import { TopicDialog } from "@/components/TopicDialog";
 import { AREAS, TOPIC_AREAS, type TopicArea } from "@/lib/areas";
 import { describeDate } from "@/lib/dates";
+import { finishDate } from "@/lib/planDay";
 import { supabase } from "@/lib/supabase";
 import type { Topic } from "@/lib/types";
 import { useSaved } from "@/lib/useSaved";
 
 export default function TopicsPage() {
-  const { topics, today, save } = useData();
+  const { topics, routines, today, save } = useData();
   const [area, setArea] = useSaved<TopicArea>("topic-area", "dsa");
   const [importing, setImporting] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -24,6 +25,7 @@ export default function TopicsPage() {
       : [];
   const shown = [...own, ...shared];
   const solved = shown.filter((t) => t.status === "alone").length;
+  const finish = finishDate(area, routines, topics, today);
   const opened = topics.find((t) => t.id === openId);
 
   const sections = new Map<string, Topic[]>();
@@ -35,7 +37,7 @@ export default function TopicsPage() {
   const status = (t: Topic) => {
     if (t.status === "not_started") return "Not started";
     const how = t.status === "alone" ? "Solved alone" : "Needed a hint";
-    if (!t.next_revision) return `${how}, revision finished`;
+    if (!t.next_revision) return t.stage === 0 ? "Already known" : `${how}, revision finished`;
     return t.next_revision <= today
       ? `${how}, revision due`
       : `${how}, back ${describeDate(t.next_revision, today).toLowerCase()}`;
@@ -50,6 +52,17 @@ export default function TopicsPage() {
         .eq("section", list[0].section),
       { text: counts_for_gate ? "Now counts for GATE." : "No longer counts for GATE." }
     );
+
+  // For sections you learnt before Nudgie: done, with no revision planned.
+  const skipSection = (list: Topic[]) => {
+    const ids = list.filter((t) => t.status === "not_started").map((t) => t.id);
+    const setStatus = (status: Topic["status"]) =>
+      supabase.from("topics").update({ status }).in("id", ids);
+    return save(setStatus("alone"), {
+      text: `${ids.length} topics marked as known.`,
+      undo: () => save(setStatus("not_started")),
+    });
+  };
 
   return (
     <div className="grid gap-6">
@@ -70,7 +83,11 @@ export default function TopicsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p>
           {shown.length > 0
-            ? `${solved} of ${shown.length} solved alone.`
+            ? `${solved} of ${shown.length} done.${
+                finish
+                  ? ` At your planned pace, you'll finish around ${finish.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`
+                  : ""
+              }`
             : `No ${AREAS[area].label} topics yet. Paste in your list to start tracking it.`}
         </p>
         <button className="btn" onClick={() => setImporting(true)}>
@@ -97,16 +114,21 @@ export default function TopicsPage() {
                   />
                 </span>
               </summary>
-              {area === "dsa" && (
-                <button
-                  className="link min-h-11"
-                  onClick={() => countForGate(list, !allForGate)}
-                >
-                  {allForGate
-                    ? "Stop counting this section for GATE"
-                    : "Count this section for GATE too"}
-                </button>
-              )}
+              <div className="flex flex-wrap gap-x-6">
+                {list.some((t) => t.status === "not_started") && (
+                  <button className="link min-h-11" onClick={() => skipSection(list)}>
+                    I already know this section
+                  </button>
+                )}
+                {area === "dsa" && (
+                  <button
+                    className="link min-h-11"
+                    onClick={() => countForGate(list, !allForGate)}
+                  >
+                    {allForGate ? "Stop counting for GATE" : "Count for GATE too"}
+                  </button>
+                )}
+              </div>
               <ul className="pb-3">
                 {list.map((t) => (
                   <li

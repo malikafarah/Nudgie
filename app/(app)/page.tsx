@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useData } from "@/components/DataProvider";
 import { EnergyPicker } from "@/components/EnergyPicker";
@@ -14,7 +15,7 @@ import { useSaved } from "@/lib/useSaved";
 const FREE_TIMES = [15, 30, 45, 60, 90, 120];
 
 export default function TodayPage() {
-  const { tasks, topics, events, today } = useData();
+  const { tasks, topics, events, routines, today } = useData();
   const [freeMinutes, setFreeMinutes] = useSaved("free-minutes", 45);
   const [energy, setEnergy] = useSaved("energy", 2);
   const [skipped, setSkipped] = useSaved("skipped", { date: today, ids: [] as string[] });
@@ -65,10 +66,24 @@ export default function TodayPage() {
             month: "long",
           })}
         </h1>
-        {doneCount > 0 && (
-          <p className="text-soft">{doneCount} done today</p>
-        )}
+        <div className="flex items-center gap-x-6">
+          {doneCount > 0 && <p className="text-soft">{doneCount} done today</p>}
+          <Link href="/plan" className="link min-h-11 content-center">
+            Weekly plan
+          </Link>
+        </div>
       </header>
+
+      {routines.length === 0 && (
+        <section className="tabbed flex flex-wrap items-center justify-between gap-3 py-1">
+          <p className="max-w-prose">
+            Set up your week once and I&apos;ll add your tasks every morning.
+          </p>
+          <Link href="/plan" className="btn content-center">
+            Set up my week
+          </Link>
+        </section>
+      )}
 
       {!started && (
         <div className="flex flex-wrap gap-x-8 gap-y-4">
@@ -124,7 +139,7 @@ export default function TodayPage() {
           <Nudgie className="w-20 shrink-0" />
           <div>
             {candidates.length === 0 ? (
-              <p>Nothing to nudge you about yet. Add a task and I&apos;ll take it from there.</p>
+              <p>Nothing to nudge you about right now. Add something and I&apos;ll sort it.</p>
             ) : candidates.every((c) => skippedToday.includes(c.id)) ? (
               <p>You&apos;ve skipped everything for today.</p>
             ) : (
@@ -150,7 +165,7 @@ export default function TodayPage() {
               <ul>{mustDos.map((t) => <TaskRow key={t.id} task={t} onStart={start} />)}</ul>
             ) : (
               <p className="text-soft">
-                None yet. Mark up to 3 tasks as must-dos when you add or edit them.
+                None left. To add one, type ! after a task, or edit it.
               </p>
             )}
           </section>

@@ -14,10 +14,11 @@ export function TaskRow({
   task: Task;
   onStart: (id: string) => void;
 }) {
-  const { today } = useData();
+  const { today, topics } = useData();
   const { finish } = useFinish();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const topic = topics.find((t) => t.id === task.topic_id);
   const late = task.due_date !== null && task.due_date < today;
 
   return (
@@ -31,6 +32,7 @@ export function TaskRow({
       >
         <span className="block break-words">{task.title}</span>
         <span className="text-soft text-[0.9rem]">
+          {topic && <span className="block">{topic.section}</span>}
           {AREAS[task.area].label}, {task.minutes} min
           {task.due_date && (
             <span className={late ? "text-alert font-semibold" : ""}>

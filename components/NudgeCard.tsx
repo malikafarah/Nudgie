@@ -61,6 +61,7 @@ export function NudgeCard({
           <p className="mt-1 text-lg">
             {AREAS[item.area].label}, {item.minutes} min
           </p>
+          {topic && <p>{topic.section}</p>}
           <p className="mt-2">
             {started ? "You're on it. Tell me how it went." : explain(item, context)}
           </p>

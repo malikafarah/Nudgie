@@ -50,7 +50,7 @@ export function TopicDialog({ topic, onClose }: { topic: Topic; onClose: () => v
           {topic.next_revision
             ? `Next revision: ${describeDate(topic.next_revision, today).toLowerCase()}.`
             : topic.status === "alone"
-              ? "All revisions finished."
+              ? "Nothing left to revise."
               : "Not started yet."}
         </p>
         <div className="flex flex-wrap gap-2">

@@ -43,7 +43,7 @@ export function ImportDialog({ area, onClose }: { area: TopicArea; onClose: () =
         <p>
           Copy the cells from your spreadsheet and paste them here, or choose a CSV
           file. The first row must name the columns: section, title and, if you
-          have links, url.
+          have links, url. Nudgie works through them in this order.
         </p>
         <label className="font-semibold">
           CSV file

@@ -15,12 +15,19 @@ export default function AccountPage() {
     setBusy(true);
     setError("");
     try {
-      const [topics, tasks, events] = await Promise.all([
+      const [topics, tasks, events, routines] = await Promise.all([
         fetchAll("topics"),
         fetchAll("tasks"),
         fetchAll("events"),
+        fetchAll("routines"),
       ]);
-      const backup = { exported_at: new Date().toISOString(), topics, tasks, events };
+      const backup = {
+        exported_at: new Date().toISOString(),
+        topics,
+        tasks,
+        events,
+        routines,
+      };
       const file = new Blob([JSON.stringify(backup, null, 2)], {
         type: "application/json",
       });
@@ -43,7 +50,7 @@ export default function AccountPage() {
       <section className="grid gap-3">
         <h2>Back up your data</h2>
         <p>
-          This downloads every topic, task and event as one file. The free database
+          This downloads every topic, task and event, and your weekly plan, as one file. The free database
           plan keeps no backups, so do this every Sunday.
         </p>
         <p className="text-soft">

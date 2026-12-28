@@ -46,7 +46,7 @@ const topic: Topic = {
 };
 const task: Task = {
   id: "k1", topic_id: "t1", area: "dsa", title: "Two Sum", minutes: 30,
-  energy: 2, must_do: false, due_date: null, completed_at: null,
+  energy: 2, must_do: false, due_date: null, completed_at: null, auto: false,
 };
 
 test("revision that is due becomes a candidate, but future revision does not", () => {
