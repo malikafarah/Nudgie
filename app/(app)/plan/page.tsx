@@ -35,10 +35,9 @@ const item = (
 const STARTER = [
   item("gate", "GATE study", [0, 0, 1, 1, 1, 1, 0], 120, 3, true),
   item("dsa", "DSA practice", [3, 0, 2, 2, 0, 2, 0], 30, 3, true),
-  item("system_design", "OOPs and low-level design", [0, 0, 0, 0, 1, 0, 0], 60, 2),
   item("gate", "GATE PYQs of the week", [0, 0, 0, 0, 0, 0, 1], 60, 3),
   item("gate", "Aptitude", [0, 0, 0, 0, 0, 0, 1], 60, 2, "Aptitude"),
-  item("system_design", "System design", [0, 0, 0, 0, 0, 0, 1], 60, 2, true),
+  item("system_design", "System design", [0, 0, 0, 0, 2, 0, 2], 30, 2, true),
   item("dsa", "DSA revision", [0, 0, 0, 0, 0, 0, 1], 60, 2),
   item("gate", "GATE revision and weak areas", [1, 0, 0, 0, 0, 0, 0], 120, 2),
   item("gate", "Sectional test or timed PYQs", [1, 0, 0, 0, 0, 0, 0], 60, 3),

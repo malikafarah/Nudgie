@@ -22,8 +22,9 @@ export type Context = {
   today: string; // YYYY-MM-DD
 };
 
-// Recalling a problem you solved is quicker than revising a chapter.
-const revisionMinutes = (area: Area) => (area === "dsa" ? 10 : 20);
+// Recalling a problem or a concept is quicker than revising a chapter.
+const revisionMinutes = (area: Area) =>
+  area === "dsa" || area === "system_design" ? 10 : 20;
 
 export function buildCandidates(
   tasks: Task[],

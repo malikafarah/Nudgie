@@ -10,6 +10,12 @@ export const AREAS = {
 export type Area = keyof typeof AREAS;
 export const AREA_KEYS = Object.keys(AREAS) as Area[];
 
+// The two answers when you finish a topic. Concepts are explained, not solved.
+export const resultLabels = (area: Area) =>
+  area === "system_design"
+    ? { alone: "Could explain it", hint: "Had to look it up" }
+    : { alone: "Solved alone", hint: "Needed a hint" };
+
 // The areas that have a syllabus to track.
 export const TOPIC_AREAS = ["dsa", "gate", "system_design", "college"] as const;
 export type TopicArea = (typeof TOPIC_AREAS)[number];

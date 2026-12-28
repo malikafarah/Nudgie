@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useData } from "@/components/DataProvider";
 import { ImportDialog } from "@/components/ImportDialog";
 import { TopicDialog } from "@/components/TopicDialog";
-import { AREAS, TOPIC_AREAS, type TopicArea } from "@/lib/areas";
+import { AREAS, resultLabels, TOPIC_AREAS, type TopicArea } from "@/lib/areas";
 import { describeDate } from "@/lib/dates";
 import { finishDate } from "@/lib/planDay";
 import { supabase } from "@/lib/supabase";
@@ -37,7 +37,7 @@ export default function TopicsPage() {
   const status = (t: Topic) => {
     if (t.status === "not_started") return "Not started";
     if (!t.revise) return "Done";
-    const how = t.status === "alone" ? "Solved alone" : "Needed a hint";
+    const how = resultLabels(t.area)[t.status];
     if (!t.next_revision) return t.stage === 0 ? "Already known" : `${how}, revision finished`;
     return t.next_revision <= today
       ? `${how}, revision due`

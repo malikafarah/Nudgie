@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { resultLabels } from "@/lib/areas";
 import { describeDate } from "@/lib/dates";
 import { supabase } from "@/lib/supabase";
 import type { Topic } from "@/lib/types";
@@ -63,14 +64,14 @@ export function TopicDialog({ topic, onClose }: { topic: Topic; onClose: () => v
                 disabled={busy}
                 onClick={() => run(finish({ topic, result: "alone" }))}
               >
-                Solved alone
+                {resultLabels(topic.area).alone}
               </button>
               <button
                 className="btn"
                 disabled={busy}
                 onClick={() => run(finish({ topic, result: "hint" }))}
               >
-                Needed a hint
+                {resultLabels(topic.area).hint}
               </button>
             </>
           ) : (

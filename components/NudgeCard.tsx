@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AREAS } from "@/lib/areas";
+import { AREAS, resultLabels } from "@/lib/areas";
 import { explain, type Candidate, type Context } from "@/lib/pickNext";
 import type { Result } from "@/lib/revision";
 import { useFinish } from "@/lib/useFinish";
@@ -92,16 +92,16 @@ export function NudgeCard({
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Open problem
+                    Open link
                   </a>
                 )}
                 {topic?.revise ? (
                   <>
                     <button className={solid} disabled={busy} onClick={() => done("alone")}>
-                      Solved alone
+                      {resultLabels(item.area).alone}
                     </button>
                     <button className={solid} disabled={busy} onClick={() => done("hint")}>
-                      Needed a hint
+                      {resultLabels(item.area).hint}
                     </button>
                   </>
                 ) : (
