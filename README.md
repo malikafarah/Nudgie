@@ -1,3 +1,65 @@
 # Nudgie
 
-Tells you what to do right now. Version 1 is being built on the `v1` branch.
+Nudgie answers one question: what should I do right now?
+
+You tell it how many minutes and how much energy you have. It picks one task from everything on your plate: DSA, GATE, system design, college, workouts and people. It also brings topics back for revision and stays in sync between laptop and phone.
+
+## Set it up
+
+You need Node 22 and a free [Supabase](https://supabase.com) project.
+
+1. Install the packages:
+
+   ```bash
+   npm install
+   ```
+
+2. In Supabase, open the SQL editor, paste in all of `supabase/001_schema.sql` and run it once.
+3. Copy `.env.example` to `.env.local`. Fill in your project URL and **publishable** key. Never use the secret key here, because anything named `NEXT_PUBLIC_` is visible in the browser.
+4. Start it:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open http://localhost:3000 and create your account. Then create a second test account and check that it sees none of your data.
+6. In Supabase's authentication settings, turn off new sign-ups.
+
+## Put it online and on your phone
+
+1. Import this repository in Vercel and add the same two environment variables.
+2. In Supabase's authentication settings, set the site URL to your Vercel address, so confirmation emails link to the right place.
+3. Open the Vercel address on your phone and choose Add to Home Screen.
+
+## Import a topic list
+
+On the Topics screen, choose an area, then Add topics. Paste cells from a spreadsheet or choose a CSV file. The first row must name the columns:
+
+```csv
+section,title,url
+Arrays,Two Sum,https://example.com/two-sum
+Arrays,"Sort 0s, 1s and 2s",
+```
+
+`url` is optional. Topics you already have are left out, so importing twice is safe.
+
+## How it works
+
+| Where | What it does |
+| --- | --- |
+| `supabase/001_schema.sql` | The tables, and the rules that keep each user's rows private |
+| `components/DataProvider.tsx` | Loads the data, listens for changes from other devices, and saves |
+| `lib/pickNext.ts` | Scores every task and explains the choice |
+| `lib/revision.ts` | Decides when a topic comes back: 2 days after a hint, or 3, 7, then 21 days when solved alone |
+| `lib/importTopics.ts` | Reads CSV files and pasted cells |
+| `app/(app)/` | The four screens behind the login |
+
+## Before you merge
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+GitHub runs the same three checks on every pull request.
