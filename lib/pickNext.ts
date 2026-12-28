@@ -22,7 +22,8 @@ export type Context = {
   today: string; // YYYY-MM-DD
 };
 
-const REVISION_MINUTES = 20;
+// Recalling a problem you solved is quicker than revising a chapter.
+const revisionMinutes = (area: Area) => (area === "dsa" ? 10 : 20);
 
 export function buildCandidates(
   tasks: Task[],
@@ -52,7 +53,7 @@ export function buildCandidates(
         topicId: t.id,
         title: `Revise: ${t.title}`,
         area: t.area,
-        minutes: REVISION_MINUTES,
+        minutes: revisionMinutes(t.area),
         energy: 2,
         must_do: false,
         due_date: t.next_revision,

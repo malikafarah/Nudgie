@@ -35,12 +35,16 @@ export function useFinish() {
       return { error: null };
     };
 
-    const next =
-      topic && result
-        ? { status: result, ...scheduleRevision(topic.stage, result) }
-        : null;
+    // Study sessions are simply done. Everything else gets a revision date.
+    const next = !topic
+      ? null
+      : !topic.revise
+        ? { status: "alone" as const, stage: topic.stage, next_revision: null }
+        : result
+          ? { status: result, ...scheduleRevision(topic.stage, result) }
+          : null;
     const before =
-      topic && result
+      topic && next
         ? {
             status: topic.status,
             stage: topic.stage,
@@ -51,7 +55,7 @@ export function useFinish() {
     let text = "Done.";
     if (next?.next_revision) {
       text = `Done. It comes back in ${daysBetween(today, next.next_revision)} days.`;
-    } else if (next) text = "Done. No more revision needed for this one.";
+    } else if (next && topic?.revise) text = "Done. No more revision needed for this one.";
 
     return save(write(new Date().toISOString(), next), {
       text,

@@ -42,7 +42,7 @@ test("low energy prefers an easier task", () => {
 const topic: Topic = {
   id: "t1", area: "dsa", section: "Arrays", title: "Two Sum", url: null,
   position: 0, key_idea: null, counts_for_gate: false, status: "alone",
-  stage: 1, next_revision: today,
+  stage: 1, next_revision: today, revise: true,
 };
 const task: Task = {
   id: "k1", topic_id: "t1", area: "dsa", title: "Two Sum", minutes: 30,

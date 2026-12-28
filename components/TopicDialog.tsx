@@ -50,24 +50,40 @@ export function TopicDialog({ topic, onClose }: { topic: Topic; onClose: () => v
           {topic.next_revision
             ? `Next revision: ${describeDate(topic.next_revision, today).toLowerCase()}.`
             : topic.status === "alone"
-              ? "Nothing left to revise."
+              ? topic.revise
+                ? "Nothing left to revise."
+                : "Done."
               : "Not started yet."}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button
-            className="btn"
-            disabled={busy}
-            onClick={() => run(finish({ topic, result: "alone" }))}
-          >
-            Solved alone
-          </button>
-          <button
-            className="btn"
-            disabled={busy}
-            onClick={() => run(finish({ topic, result: "hint" }))}
-          >
-            Needed a hint
-          </button>
+          {topic.revise ? (
+            <>
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={() => run(finish({ topic, result: "alone" }))}
+              >
+                Solved alone
+              </button>
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={() => run(finish({ topic, result: "hint" }))}
+              >
+                Needed a hint
+              </button>
+            </>
+          ) : (
+            topic.status === "not_started" && (
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={() => run(finish({ topic }))}
+              >
+                Done
+              </button>
+            )
+          )}
           {topic.url && (
             <a className="btn content-center" href={topic.url} target="_blank" rel="noreferrer">
               Open link

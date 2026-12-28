@@ -8,10 +8,12 @@ import type { PlannedEvent, Routine, Task, Topic } from "./types";
 // - What you didn't finish carries over, but only up to the day's number.
 //   The rest goes back in the queue, so missed work never piles up.
 // - In the week before a college exam, each exam gets daily preparation and
-//   other topics drop to one a day.
+//   other topics drop to one a day, an hour at most. Other study items wait.
 
 export const MAX_MUST_DOS = 3;
 const EXAM_PREP_MINUTES = 60;
+const EXAM_WEEK_MINUTES = 60;
+const STUDY_AREAS: Area[] = ["dsa", "gate", "system_design"];
 
 export type NewTask = {
   topic_id: string | null;
@@ -21,6 +23,17 @@ export type NewTask = {
   energy: number;
   must_do: boolean;
 };
+
+// Which topics an item in the plan may take. An item limited to "Aptitude"
+// keeps those sections to itself, so the main GATE item skips them.
+export function canTake(routine: Routine, topic: Topic, routines: Routine[]) {
+  const inside = (r: Routine) =>
+    Boolean(r.only_sections) &&
+    topic.section.toLowerCase().startsWith(r.only_sections!.toLowerCase());
+  if (!routine.from_topics || topic.area !== routine.area) return false;
+  if (routine.only_sections) return inside(routine);
+  return !routines.some((r) => r.from_topics && r.area === topic.area && inside(r));
+}
 
 export type DayPlan = { add: NewTask[]; carry: string[]; drop: string[] };
 
@@ -66,17 +79,26 @@ export function planDay({
 
   const inOrder = [...routines].sort((a, b) => a.position - b.position);
   for (const routine of inOrder) {
-    const { area, title, minutes, energy } = routine;
+    const { area, title, energy } = routine;
+    let { minutes } = routine;
     let count = routine.per_day[weekday];
     if (count === 0) continue;
 
+    const makeRoom = exams.length > 0 && STUDY_AREAS.includes(area);
     if (!routine.from_topics) {
+      if (makeRoom) continue;
       addPlain({ area, title, minutes, energy });
       continue;
     }
 
-    if (exams.length > 0 && area !== "college") count = 1;
-    const mine = (t: Task) => t.area === area && t.topic_id !== null;
+    if (makeRoom) {
+      count = 1;
+      minutes = Math.min(minutes, EXAM_WEEK_MINUTES);
+    }
+    const mine = (t: Task) => {
+      const topic = topics.find((other) => other.id === t.topic_id);
+      return topic !== undefined && canTake(routine, topic, routines);
+    };
     let left = count - done.filter(mine).length;
     const place = (t: Task) =>
       topics.find((topic) => topic.id === t.topic_id)?.position ?? 0;
@@ -86,7 +108,7 @@ export function planDay({
       left--;
     }
     const next = topics
-      .filter((t) => t.area === area && t.status === "not_started")
+      .filter((t) => t.status === "not_started" && canTake(routine, t, routines))
       .filter((t) => !openTopicIds.has(t.id))
       .sort((a, b) => a.position - b.position)
       .slice(0, Math.max(0, left));
@@ -98,7 +120,7 @@ export function planDay({
         title: topic.title,
         minutes,
         energy,
-        must_do: i === 0 && keep.size === 0, // the first one matters most
+        must_do: i === 0 && left === count, // the first one matters most
       });
     });
     // No topic list yet, or all of it is started: plan the time anyway.
@@ -123,14 +145,17 @@ export function finishDate(
   topics: Topic[],
   today: string
 ): Date | null {
-  const perWeek = routines
-    .filter((r) => r.from_topics && r.area === area)
-    .reduce((sum, r) => sum + r.per_day.reduce((a, b) => a + b, 0), 0);
-  const left = topics.filter(
-    (t) => t.area === area && t.status === "not_started"
-  ).length;
-  if (perWeek === 0 || left === 0) return null;
+  const left = topics.filter((t) => t.area === area && t.status === "not_started");
+  let days = 0;
+  for (const routine of routines.filter((r) => r.from_topics && r.area === area)) {
+    const perWeek = routine.per_day.reduce((a, b) => a + b, 0);
+    const count = left.filter((t) => canTake(routine, t, routines)).length;
+    if (count > 0 && perWeek > 0) {
+      days = Math.max(days, Math.ceil((count / perWeek) * 7));
+    }
+  }
+  if (days === 0) return null;
   const date = new Date(`${today}T00:00`);
-  date.setDate(date.getDate() + Math.ceil((left / perWeek) * 7));
+  date.setDate(date.getDate() + days);
   return date;
 }

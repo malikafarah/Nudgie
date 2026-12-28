@@ -3,6 +3,7 @@ export type ImportedTopic = {
   title: string;
   url: string | null;
   counts_for_gate: boolean;
+  revise: boolean;
 };
 
 // Splits CSV text, or cells pasted from a spreadsheet (tab separated), into rows.
@@ -42,7 +43,8 @@ export function parseTable(text: string): string[][] {
 }
 
 // The first row must name the columns: section, title and, if you like, url and
-// gate ("yes" if the topic counts for GATE too).
+// gate ("yes" if the topic counts for GATE too) and revise ("no" if it should
+// not come back for revision).
 export function parseTopics(text: string): {
   topics: ImportedTopic[];
   error: string | null;
@@ -53,6 +55,7 @@ export function parseTopics(text: string): {
   const title = names.indexOf("title");
   const url = names.indexOf("url");
   const gate = names.indexOf("gate");
+  const revise = names.indexOf("revise");
   if (section === -1 || title === -1) {
     return {
       topics: [],
@@ -75,6 +78,7 @@ export function parseTopics(text: string): {
       title: row[title],
       url: /^https?:\/\//.test(link) ? link : null,
       counts_for_gate: gate !== -1 && /^(yes|y|true|1)$/i.test(row[gate] ?? ""),
+      revise: revise === -1 || !/^(no|n|false|0)$/i.test(row[revise] ?? ""),
     });
   }
   return {

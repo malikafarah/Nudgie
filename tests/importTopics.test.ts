@@ -12,6 +12,7 @@ test("reads a CSV with quoted commas", () => {
       title: "Sort 0s, 1s and 2s",
       url: "https://example.com/a",
       counts_for_gate: false,
+      revise: true,
     },
   ]);
 });
@@ -30,7 +31,8 @@ test("explains a missing header", () => {
   expect(parseTopics("Arrays,Two Sum").error).toContain("first row");
 });
 
-test("reads the optional gate column", () => {
-  const { topics } = parseTopics("section,title,gate\nArrays,A,yes\nTries,B,");
+test("reads the optional gate and revise columns", () => {
+  const { topics } = parseTopics("section,title,gate,revise\nArrays,A,yes,no\nTries,B,,");
   expect(topics.map((t) => t.counts_for_gate)).toEqual([true, false]);
+  expect(topics.map((t) => t.revise)).toEqual([false, true]);
 });

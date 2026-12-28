@@ -14,6 +14,7 @@ export type Topic = {
   status: "not_started" | "hint" | "alone";
   stage: number;
   next_revision: string | null; // YYYY-MM-DD
+  revise: boolean; // false for study sessions that never come back
 };
 
 export type Task = {
@@ -43,6 +44,7 @@ export type Routine = {
   area: Area;
   title: string;
   from_topics: boolean;
+  only_sections: string | null; // take only sections that start with this
   per_day: number[]; // 7 numbers, Sunday first
   minutes: number;
   energy: number;

@@ -37,7 +37,7 @@ On Today, open Weekly plan. Say how many topics you want each day in each area, 
 
 - Topics come in the order of your list, skipping any you've started.
 - Unfinished topics carry over, up to that day's number. The rest go back in the queue.
-- In the week before a college exam, you get daily preparation for it, and other topics drop to one a day.
+- In the week before a college exam, you get daily preparation for it, and GATE, DSA and system design drop to one topic a day, an hour at most.
 - It never moves or deletes tasks you added or edited yourself.
 
 When you add tasks, type or paste them one per line: `DBMS assignment by friday 2h !`. Nudgie works out the area, time, date and must-do.
@@ -52,7 +52,7 @@ Arrays,Two Sum,https://example.com/two-sum,yes
 Arrays,"Sort 0s, 1s and 2s",,
 ```
 
-`url` and `gate` are optional. `yes` under `gate` makes a DSA topic count for GATE too. Topics you already have are left out, so importing twice is safe.
+`url` and `gate` are optional. `yes` under `gate` makes a DSA topic count for GATE too. Add a `revise` column with `no` for study sessions that should not come back for revision. Topics you already have are left out, so importing twice is safe.
 
 ## How it works
 

@@ -95,7 +95,7 @@ export function NudgeCard({
                     Open problem
                   </a>
                 )}
-                {topic ? (
+                {topic?.revise ? (
                   <>
                     <button className={solid} disabled={busy} onClick={() => done("alone")}>
                       Solved alone

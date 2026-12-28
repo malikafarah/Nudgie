@@ -31,7 +31,10 @@ export function usePlanToday() {
     const count = plan.add.length + plan.carry.length;
     if (planned) {
       await save(Promise.resolve({ error: null }), {
-        text: `Your day is planned: ${count} ${count === 1 ? "task" : "tasks"}.`,
+        text:
+          count === 0
+            ? "Nothing planned today. Enjoy the rest."
+            : `Your day is planned: ${count} ${count === 1 ? "task" : "tasks"}.`,
       });
     }
     return true;

@@ -13,14 +13,36 @@ type Draft = Omit<Routine, "id" | "position"> & { id: string | null; key: number
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const hasTopics = (area: Area) => (TOPIC_AREAS as readonly Area[]).includes(area);
 
-// A place to start, for someone with 2 to 4 hours on weekdays (Tuesday to
-// Saturday) and more on Sunday and Monday. Nothing is saved until you save it.
-const STARTER: Omit<Draft, "key">[] = [
-  { id: null, area: "dsa", title: "DSA practice", from_topics: true, per_day: [5, 5, 2, 2, 2, 2, 2], minutes: 45, energy: 3 },
-  { id: null, area: "gate", title: "GATE study", from_topics: true, per_day: [1, 1, 1, 1, 1, 1, 1], minutes: 60, energy: 2 },
-  { id: null, area: "system_design", title: "System design", from_topics: true, per_day: [1, 0, 0, 0, 1, 0, 0], minutes: 45, energy: 2 },
-  { id: null, area: "workout", title: "Workout", from_topics: false, per_day: [0, 1, 0, 1, 0, 1, 0], minutes: 45, energy: 3 },
-  { id: null, area: "people", title: "Time with my people", from_topics: false, per_day: [0, 0, 0, 0, 0, 0, 1], minutes: 90, energy: 1 },
+// A place to start: about 21 hours of study, with Monday as a rest day.
+// Nothing is saved until you save it. Counts run from Sunday to Saturday.
+const item = (
+  area: Area,
+  title: string,
+  per_day: number[],
+  minutes: number,
+  energy: number,
+  topics: false | true | string = false
+): Omit<Draft, "key"> => ({
+  id: null,
+  area,
+  title,
+  per_day,
+  minutes,
+  energy,
+  from_topics: topics !== false,
+  only_sections: typeof topics === "string" ? topics : null,
+});
+const STARTER = [
+  item("gate", "GATE study", [0, 0, 1, 1, 1, 1, 0], 120, 3, true),
+  item("dsa", "DSA practice", [3, 0, 2, 2, 0, 2, 0], 30, 3, true),
+  item("system_design", "OOPs and low-level design", [0, 0, 0, 0, 1, 0, 0], 60, 2),
+  item("gate", "GATE PYQs of the week", [0, 0, 0, 0, 0, 0, 1], 60, 3),
+  item("gate", "Aptitude", [0, 0, 0, 0, 0, 0, 1], 60, 2, "Aptitude"),
+  item("system_design", "System design", [0, 0, 0, 0, 0, 0, 1], 60, 2, true),
+  item("dsa", "DSA revision", [0, 0, 0, 0, 0, 0, 1], 60, 2),
+  item("gate", "GATE revision and weak areas", [1, 0, 0, 0, 0, 0, 0], 120, 2),
+  item("gate", "Sectional test or timed PYQs", [1, 0, 0, 0, 0, 0, 0], 60, 3),
+  item("gate", "Weekly review", [1, 0, 0, 0, 0, 0, 0], 30, 1),
 ];
 
 const hours = (minutes: number) => {
@@ -45,6 +67,7 @@ export default function PlanPage() {
       area: r.area,
       title: r.title,
       from_topics: r.from_topics,
+      only_sections: r.only_sections,
       per_day: r.per_day,
       minutes: r.minutes,
       energy: r.energy,
@@ -61,13 +84,14 @@ export default function PlanPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const rows = draft.map(({ area, title, from_topics, per_day, minutes, energy }, position) => ({
-      area,
-      title: title.trim(),
-      from_topics: from_topics && hasTopics(area),
-      per_day,
-      minutes,
-      energy,
+    const rows = draft.map((r, position) => ({
+      area: r.area,
+      title: r.title.trim(),
+      from_topics: r.from_topics && hasTopics(r.area),
+      only_sections: (r.from_topics && r.only_sections?.trim()) || null,
+      per_day: r.per_day,
+      minutes: r.minutes,
+      energy: r.energy,
       position,
     }));
     const kept = draft.map((r) => r.id);
@@ -109,8 +133,8 @@ export default function PlanPage() {
         <ul className="text-soft max-w-prose list-disc pl-5">
           <li>Anything unfinished carries over, but never piles up.</li>
           <li>
-            In the week before a college exam, exam preparation comes first and other
-            topics drop to one a day.
+            In the week before a college exam, exam preparation comes first. GATE, DSA
+            and system design drop to one topic a day, an hour at most.
           </li>
         </ul>
       </header>
@@ -189,6 +213,16 @@ export default function PlanPage() {
               Take the next ones from my {AREAS[r.area].label} topics
             </label>
           )}
+          {hasTopics(r.area) && r.from_topics && (
+            <label className="font-semibold sm:max-w-md">
+              Only sections starting with (optional)
+              <input
+                className="field mt-1 font-normal"
+                value={r.only_sections ?? ""}
+                onChange={(e) => change(r.key, { only_sections: e.target.value })}
+              />
+            </label>
+          )}
           <div
             role="group"
             aria-label={`How many each day: ${r.title}`}
@@ -259,6 +293,7 @@ export default function PlanPage() {
                 area: "college",
                 title: "",
                 from_topics: false,
+                only_sections: null,
                 per_day: [0, 0, 0, 0, 0, 0, 0],
                 minutes: 45,
                 energy: 2,

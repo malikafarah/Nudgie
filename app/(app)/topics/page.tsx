@@ -36,6 +36,7 @@ export default function TopicsPage() {
 
   const status = (t: Topic) => {
     if (t.status === "not_started") return "Not started";
+    if (!t.revise) return "Done";
     const how = t.status === "alone" ? "Solved alone" : "Needed a hint";
     if (!t.next_revision) return t.stage === 0 ? "Already known" : `${how}, revision finished`;
     return t.next_revision <= today
